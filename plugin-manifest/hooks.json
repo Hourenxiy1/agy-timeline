@@ -1,0 +1,11 @@
+{
+  "agy-timeline-nudge": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node ./hooks/timeline-nudge.mjs",
+        "timeout": 5
+      }
+    ]
+  }
+}

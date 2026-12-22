@@ -1,0 +1,12 @@
+data/
+收件箱/
+*.mp4
+_交接/
+dist/
+.scratch/
+*.log
+*.tmp
+*.bak
+node_modules/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "agy-timeline",
+  "displayName": "AGY Timeline",
+  "version": "0.4.2",
+  "description": "纯本地只读多路 AI 协作时间线：在右侧辅助栏以 Git 分支树直观呈现 Antigravity 主控、5 类外接 API/子代理协作泳道与跨窗热切接力脉络。",
+  "logo": "assets/logo.svg",
+  "license": "MIT",
+  "keywords": [
+    "timeline",
+    "mcp-app",
+    "collaboration",
+    "lineage",
+    "readonly"
+  ],
+  "suggestedPrompts": [
+    "打开右侧「协作时间线」面板查看本对话的多路 API 与子代理协作脉络",
+    "检查当前对话的跨窗接力链条与外部 API 花费分布"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "timeline": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/mcp/server.mjs",
+        "--data_dir=${PLUGIN_DATA}"
+      ],
+      "tools": {
+        "open_timeline": {
+          "eager": true
+        },
+        "show_timeline_card": {
+          "eager": true
+        }
+      }
+    }
+  }
+}

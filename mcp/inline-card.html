@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-resolved-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AGY Timeline · 实时协作进度卡</title>
+  <style>
+    :root {
+      --card-bg: var(--color-background-primary, #ffffff);
+      --card-surface: var(--color-background-secondary, #f5f7fa);
+      --card-hover: rgba(15, 23, 42, 0.045);
+      --card-border: var(--color-border-primary, rgba(15, 23, 42, 0.12));
+      --card-hairline: rgba(15, 23, 42, 0.08);
+      --ink-1: var(--color-text-primary, #18181b);
+      --ink-2: var(--color-text-secondary, #4b5563);
+      --ink-3: var(--color-text-tertiary, #6b7280);
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --ok: #16805a;
+      --ok-soft: rgba(22, 128, 90, 0.12);
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.12);
+      --blocked: #c81e32;
+      --blocked-soft: rgba(200, 30, 50, 0.12);
+      --font-ui: var(--font-sans, "Google Sans Text", "Inter", "Segoe UI Variable", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif);
+      --font-mono: "Cascadia Code", "SFMono-Regular", Consolas, ui-monospace, monospace;
+    }
+
+    :root[data-resolved-theme="dark"] {
+      --card-bg: var(--color-background-primary, #14171d);
+      --card-surface: var(--color-background-secondary, #1b1f27);
+      --card-hover: rgba(255, 255, 255, 0.055);
+      --card-border: var(--color-border-primary, rgba(255, 255, 255, 0.13));
+      --card-hairline: rgba(255, 255, 255, 0.08);
+      --ink-1: var(--color-text-primary, #f2f3f6);
+      --ink-2: var(--color-text-secondary, #b8bcc8);
+      --ink-3: var(--color-text-tertiary, #8a8f9e);
+      --accent: #669df6;
+      --accent-soft: rgba(102, 157, 246, 0.15);
+      --ok: #4cc39a;
+      --ok-soft: rgba(76, 195, 154, 0.15);
+      --warn: #f2b84b;
+      --warn-soft: rgba(242, 184, 75, 0.15);
+      --blocked: #e5534b;
+      --blocked-soft: rgba(229, 83, 75, 0.15);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--ink-1);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .inline-card {
+      background: var(--card-bg);
+      color: var(--ink-1);
+      border-radius: 10px;
+      padding: 10px 12px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      background: var(--card-surface);
+      color: var(--ink-2);
+      flex-shrink: 0;
+    }
+
+    .status-badge.is-running {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .status-badge.is-ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .status-badge.is-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .status-badge.is-running .status-dot {
+      animation: dotPulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.78); }
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--card-surface);
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--card-hover);
+      color: var(--ink-1);
+    }
+
+    .pin-btn {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: filter 0.14s ease, opacity 0.14s ease;
+    }
+
+    .pin-btn:hover:not(:disabled) {
+      filter: brightness(0.96);
+    }
+
+    .pin-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .card-metrics {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card-surface);
+      color: var(--ink-2);
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    .metric-pill.is-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .metric-pill.is-nested {
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-weight: 500;
+    }
+
+    .branch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .branch-row {
+      display: grid;
+      grid-template-columns: 8px auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: var(--card-surface);
+      font-size: 12px;
+      min-width: 0;
+    }
+
+    .branch-row.is-running {
+      background: var(--accent-soft);
+    }
+
+    .branch-row.is-blocked {
+      background: var(--blocked-soft);
+    }
+
+    .br-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+
+    .branch-row.is-running .br-dot {
+      background: var(--accent);
+      animation: dotPulse 1.6s ease-in-out infinite;
+    }
+
+    .branch-row.is-warn .br-dot {
+      background: var(--warn);
+    }
+
+    .branch-row.is-blocked .br-dot {
+      background: var(--blocked);
+    }
+
+    .br-provider {
+      font-weight: 600;
+      color: var(--ink-1);
+      white-space: nowrap;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .br-mid {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .br-summary {
+      color: var(--ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .br-nested-tag {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-size: 10.5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .br-meta {
+      color: var(--ink-3);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .empty-branches {
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: var(--card-surface);
+      color: var(--ink-3);
+      font-size: 12px;
+    }
+
+    .expand-btn {
+      align-self: flex-start;
+      font-size: 11.5px;
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .expand-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--card-hairline);
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    .foot-hint {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .status-badge.is-running .status-dot,
+      .branch-row.is-running .br-dot {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="inline-card" id="inlineCardRoot">
+    <div class="card-top">
+      <div class="card-title-group">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="5.5" r="2.2"></circle>
+            <circle cx="6" cy="18.5" r="2.2"></circle>
+            <circle cx="17.5" cy="12" r="2.2"></circle>
+            <path d="M6 7.7v8.6"></path>
+            <path d="M6 8.5c0 3.2 11.5 0 11.5 3.5"></path>
+          </svg>
+        </span>
+        <span class="card-title" id="cardTitle">协作进度加载中…</span>
+        <span class="status-badge" id="cardStatusBadge">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>读取中</span>
+        </span>
+      </div>
+      <div class="card-actions">
+        <button type="button" class="icon-btn" id="refreshCardBtn" title="立即刷新本对话进度">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+        </button>
+        <button type="button" class="pin-btn" id="pinToPaneBtn" title="在右侧「协作时间线」大屏置顶并锁定本对话">
+          <span>↗ 同步至右侧大屏</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card-metrics mono" id="cardMetrics"></div>
+
+    <div class="branch-list" id="cardBranchList"></div>
+
+    <button type="button" class="expand-btn hidden" id="toggleExpandBtn">展开全部协作分支 ▾</button>
+
+    <div class="card-foot">
+      <span class="foot-hint" id="cardPinHint">等待绑定对话 ID…</span>
+      <span class="mono" id="cardUpdatedClock">--:--:--</span>
+    </div>
+  </div>
+
+  <script src="./inline-card.js"></script>
+</body>
+</html>

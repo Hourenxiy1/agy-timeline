@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AGY Timeline · 多路协作时间线</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部单行极简主栏 (~42px) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-mark" title="AGY Timeline" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="5.5" r="2.2"></circle>
+            <circle cx="6" cy="18.5" r="2.2"></circle>
+            <circle cx="17.5" cy="12" r="2.2"></circle>
+            <path d="M6 7.7v8.6"></path>
+            <path d="M6 8.5c0 3.2 11.5 0 11.5 3.5"></path>
+          </svg>
+        </span>
+        <select id="convSelect" class="conv-select" aria-label="选择对话"></select>
+        <div class="drawer-conv-bar" id="drawerConvBar">
+          <span class="drawer-conv-title" id="drawerConvTitle" title="">等待同步当前对话…</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="mini-pill" id="dataModeBadge" title="切换纯合成示例 / 本机只读实况">
+          <span class="mode-dot" aria-hidden="true"></span>
+          <span id="dataModeLabel">示例</span>
+        </button>
+
+        <button type="button" class="mini-pill is-active hidden" id="toggleAutoFollowBtn" title="每 3 秒刷新当前锁定对话的新增日志（不会跳去后台任务）">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="toggleAutoFollowLabel">跟随</span>
+        </button>
+
+        <button type="button" class="mini-pill is-active" id="toggleAiCondenseBtn" title="使用本地官方 Gemini API 静默凝练长讨论与长回复（自动脱敏缓存）">
+          <span class="ai-pill-sparkle" aria-hidden="true">✨</span>
+          <span>凝练</span>
+        </button>
+
+        <button type="button" class="mini-pill is-active" id="toggleInteractionBtn" title="开启各家模型人设暖意互动语（关闭即切回纯冷静工作日志）">
+          <span aria-hidden="true">💬</span>
+          <span>互动</span>
+        </button>
+
+        <button type="button" class="mini-pill" id="toggleHighlightBtn" title="高亮聚焦：多选要突出显示的协作阶段（其余平滑压暗）" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 12 12 17 22 12"></polyline>
+            <polyline points="2 17 12 22 22 17"></polyline>
+          </svg>
+          <span id="toggleHighlightLabel">高亮</span>
+          <span class="highlight-dot hidden" id="standaloneHighlightDot"></span>
+        </button>
+
+        <button type="button" class="icon-only-btn" id="toggleFilterDrawerBtn" title="筛选泳道、搜索与内部读写步骤" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+          </svg>
+          <span class="filter-dot hidden" id="filterDot"></span>
+        </button>
+
+        <button type="button" class="icon-only-btn hidden" id="refreshLiveBtn" title="立即刷新当前对话（不跳窗）">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+        </button>
+
+        <div class="segmented" role="group" aria-label="主题切换">
+          <button type="button" class="seg-btn active" data-theme-choice="auto" title="跟随宿主/系统深浅主题">自动</button>
+          <button type="button" class="seg-btn" data-theme-choice="light" title="浅色画布">浅</button>
+          <button type="button" class="seg-btn" data-theme-choice="dark" title="深色暗底">深</button>
+        </div>
+
+        <button type="button" class="drawer-follow-pill is-following" id="drawerFollowPill" title="正在跟随主窗口当前对话">
+          <span class="drawer-follow-dot" aria-hidden="true"></span>
+          <span id="drawerFollowLabel">跟随</span>
+        </button>
+
+        <button type="button" class="icon-only-btn drawer-settings-btn" id="drawerSettingsBtn" title="视图设置与筛选" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="settings-dot hidden" id="drawerSettingsDot"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- V5.7 时光机回放控制栏（仅 ?replay=1 激活显示） -->
+    <section class="replay-bar hidden" id="replayBar" aria-label="时光机回放控制栏">
+      <div class="replay-bar-row">
+        <select id="replayTapeSelect" class="replay-select" aria-label="选择回放磁带"></select>
+        <button type="button" class="replay-btn" id="replayPlayBtn">▶ 播放</button>
+        <select id="replaySpeedSelect" class="replay-select" aria-label="回放倍速">
+          <option value="0.25">0.25x</option>
+          <option value="0.5">0.5x</option>
+          <option value="1" selected>1x</option>
+          <option value="2">2x</option>
+        </select>
+        <button type="button" class="replay-btn" id="replayPrevBtn" title="上一拍">⏮</button>
+        <button type="button" class="replay-btn" id="replayNextBtn" title="下一拍">⏭</button>
+        <button type="button" class="replay-btn" id="replayResetBtn" title="重置回放">↺</button>
+        <button type="button" class="replay-btn replay-flags-btn" id="replayFlagsBtn" title="展开/收起异常红旗列表">红旗 0</button>
+      </div>
+      <div class="replay-bar-row">
+        <div class="replay-scrub-wrap">
+          <input type="range" id="replayScrub" class="replay-scrub" min="0" max="0" value="0" aria-label="回放进度条">
+          <div class="replay-flag-track" id="replayFlagTrack" aria-hidden="true"></div>
+        </div>
+        <span class="replay-counter" id="replayCounter">0/0</span>
+      </div>
+      <div class="replay-flags-panel hidden" id="replayFlagsPanel" role="region" aria-label="异常红旗详情"></div>
+    </section>
+
+    <!-- 抽屉模式 [⚙] 统一收纳设置小弹窗 -->
+    <section class="drawer-settings-popover hidden" id="drawerSettingsPopover" role="dialog" aria-label="时间线视图设置与筛选">
+      <div class="dsp-toggles">
+        <button type="button" class="dsp-toggle is-active" id="dspAiCondenseBtn" aria-pressed="true">
+          <span class="dsp-toggle-label">✨ 凝练</span>
+          <span class="dsp-toggle-state" id="dspAiCondenseState">开</span>
+        </button>
+        <button type="button" class="dsp-toggle is-active" id="dspInteractionBtn" aria-pressed="true">
+          <span class="dsp-toggle-label">💬 互动</span>
+          <span class="dsp-toggle-state" id="dspInteractionState">开</span>
+        </button>
+        <button type="button" class="dsp-toggle" id="dspFoldAllBtn" aria-pressed="false">
+          <span class="dsp-toggle-label">⇕ 并发分支</span>
+          <span class="dsp-toggle-state" id="dspFoldAllState">全展开</span>
+        </button>
+        <button type="button" class="dsp-toggle" id="dspNoiseBtn" aria-pressed="false">
+          <span class="dsp-toggle-label">👁 内部读写步骤</span>
+          <span class="dsp-toggle-state" id="dspNoiseState">关</span>
+        </button>
+        <button type="button" class="dsp-toggle is-full" id="dspCollabBarBtn" aria-pressed="false">
+          <span class="dsp-toggle-label">⚡ 后台运行条</span>
+          <span class="dsp-toggle-state" id="dspCollabBarState">关</span>
+        </button>
+      </div>
+      <div class="dsp-divider"></div>
+      <div class="dsp-section-label">泳道筛选</div>
+      <div class="lane-filters dsp-lanes" id="dspLaneFilters">
+        <button type="button" class="lane-chip active" data-lane="all">全部</button>
+        <button type="button" class="lane-chip" data-lane="relay"><i class="dot dot-relay"></i>GPT/MiniMax</button>
+        <button type="button" class="lane-chip" data-lane="review"><i class="dot dot-review"></i>复审</button>
+        <button type="button" class="lane-chip" data-lane="tri"><i class="dot dot-tri"></i>三方联审</button>
+        <button type="button" class="lane-chip" data-lane="offload"><i class="dot dot-offload"></i>API 分流</button>
+        <button type="button" class="lane-chip" data-lane="local"><i class="dot dot-local"></i>本地模型</button>
+        <button type="button" class="lane-chip" data-lane="subagent"><i class="dot dot-subagent"></i>并发/接力</button>
+      </div>
+      <div class="dsp-search-row">
+        <input type="search" id="dspSearchInput" class="search-input" placeholder="过滤模型、结论、指令…" aria-label="搜索时间线">
+        <button type="button" class="dsp-refresh-btn" id="dspRefreshBtn" title="立即手动刷新当前对话">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <polyline points="21 3 21 9 15 9"></polyline>
+          </svg>
+          <span>刷新</span>
+        </button>
+      </div>
+      <div class="dsp-summary mono" id="dspHudInline"></div>
+    </section>
+
+    <!-- 抽屉模式跨窗锁定轻提醒条（仅查看非当前主窗对话时显示） -->
+    <div class="drawer-locked-bar hidden" id="drawerLockedBar" role="status">
+      <span class="drawer-locked-text" id="drawerLockedText"></span>
+      <button type="button" class="drawer-locked-return" id="drawerLockedReturnBtn">↩ 回当前对话</button>
+    </div>
+
+    <!-- 其他运行中 / 近期活跃协作对话快捷切换条（无候选时自动隐藏） -->
+    <div class="active-collab-bar hidden" id="activeCollabBar" aria-label="活跃协作对话快捷切换"></div>
+
+    <!-- 极轻内联摘要条 (~28px，无卡片边框) -->
+    <div class="meta-strip">
+      <div class="hud-inline mono" id="hudInline"></div>
+      <button type="button" class="fold-text-btn is-active" id="toggleAllFoldBtn" title="切换多路并发分支默认展开/折叠状态">
+        <span id="toggleAllFoldLabel">已全展开</span>
+      </button>
+    </div>
+
+    <!-- 跨窗接力极细面包屑条 -->
+    <nav class="lineage-bar" id="lineageBar" aria-label="跨窗热切接力脉络"></nav>
+
+    <!-- 抽屉模式跨窗接力竖排下拉浮层 -->
+    <section class="drawer-lineage-popover hidden" id="drawerLineagePopover" role="dialog" aria-label="跨窗热切接力列表"></section>
+
+    <!-- 高亮聚焦多选浮层（抽屉与独立宽屏共用） -->
+    <section class="drawer-highlight-popover hidden" id="drawerHighlightPopover" role="dialog" aria-label="高亮聚焦多选">
+      <div class="dhp-header">
+        <span class="dhp-title">高亮聚焦</span>
+        <button type="button" class="dhp-reset-btn" id="dhpResetBtn" disabled>全部高亮</button>
+      </div>
+      <div class="dhp-list" id="dhpList">
+        <button type="button" class="dhp-item is-checked" data-hl-key="discussion" role="checkbox" aria-checked="true">
+          <span class="dhp-check" aria-hidden="true">✓</span>
+          <span class="dhp-item-text">
+            <span class="dhp-item-title">人机讨论</span>
+            <span class="dhp-item-desc">你的提问与来回讨论回合</span>
+          </span>
+        </button>
+        <button type="button" class="dhp-item is-checked" data-hl-key="planner" role="checkbox" aria-checked="true">
+          <span class="dhp-check" aria-hidden="true">✓</span>
+          <span class="dhp-item-text">
+            <span class="dhp-item-title">主控过程</span>
+            <span class="dhp-item-desc">主控分析与内部读写步骤</span>
+          </span>
+        </button>
+        <button type="button" class="dhp-item is-checked" data-hl-key="external" role="checkbox" aria-checked="true">
+          <span class="dhp-check" aria-hidden="true">✓</span>
+          <span class="dhp-item-text">
+            <span class="dhp-item-title">外援协作</span>
+            <span class="dhp-item-desc">派单、外援分支、收卷与支线</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 可折叠筛选抽屉（默认隐藏） -->
+    <section class="filter-drawer hidden" id="filterDrawer" aria-label="筛选与搜索">
+      <div class="lane-filters" id="laneFilters">
+        <button type="button" class="lane-chip active" data-lane="all">全部</button>
+        <button type="button" class="lane-chip" data-lane="relay"><i class="dot dot-relay"></i>GPT/MiniMax</button>
+        <button type="button" class="lane-chip" data-lane="review"><i class="dot dot-review"></i>复审</button>
+        <button type="button" class="lane-chip" data-lane="tri"><i class="dot dot-tri"></i>三方联审</button>
+        <button type="button" class="lane-chip" data-lane="offload"><i class="dot dot-offload"></i>API 分流</button>
+        <button type="button" class="lane-chip" data-lane="local"><i class="dot dot-local"></i>本地模型</button>
+        <button type="button" class="lane-chip" data-lane="subagent"><i class="dot dot-subagent"></i>并发/接力</button>
+      </div>
+      <div class="drawer-bottom">
+        <input type="search" id="searchInput" class="search-input" placeholder="过滤模型、结论、指令…" aria-label="搜索时间线">
+        <label class="noise-toggle">
+          <input type="checkbox" id="toggleNoiseCheck">
+          <span>显示内部读写与过程播报</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- 主时间线滚动画布：双翼中轴布局 + 全高 SVG + 物理三列隔离 -->
+    <main class="timeline-scroll" id="timelineScroll">
+      <div class="wing-column-bar" aria-hidden="true">
+        <span class="wing-col-label wing-col-left">主线对话（你 × 主控）</span>
+        <span class="wing-col-label wing-col-center">时间轴</span>
+        <span class="wing-col-label wing-col-right">并发外援（API · 本地 · 子代理 · 接力）</span>
+      </div>
+      <div class="timeline-stage" id="timelineStage">
+        <svg id="graphSvg" class="graph-svg" aria-hidden="true"></svg>
+        <div id="timelineCanvas" class="timeline-rows"></div>
+      </div>
+    </main>
+
+    <!-- V5.7 抽屉极简底栏：左下角脱敏抓拍按钮（Alt+Shift+S） -->
+    <footer class="drawer-footer" id="drawerFooter">
+      <button type="button" class="drawer-capture-btn" id="drawerCaptureBtn" title="脱敏抓拍最近 45 秒动画记录 (Alt+Shift+S)">📸 抓拍 45s</button>
+      <span class="drawer-capture-hint" id="drawerCaptureHint" aria-live="polite"></span>
+    </footer>
+
+    <!-- 脱离底部时浮出的轻巧回最新胶囊（抽屉与独立模式共用） -->
+    <button type="button" class="jump-latest-btn hidden" id="jumpLatestBtn" title="回到底部查看最新进展" aria-label="回到底部查看最新进展">
+      <span class="jump-latest-dot hidden" id="jumpLatestDot" aria-hidden="true"></span>
+      <span class="jump-latest-arrow" aria-hidden="true">↓</span>
+      <span id="jumpLatestLabel">回最新</span>
+    </button>
+
+    <!-- 极细底部状态栏 -->
+    <footer class="statusbar">
+      <span id="statusHint">纯本地只读视图 · 点击节点展开详情</span>
+      <span class="mono" id="themeResolvedHint"></span>
+    </footer>
+    <div class="drawer-toast hidden" id="drawerToast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="./mock-data.js"></script>
+  <script src="./diag-client.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+{
+  "schema": "agy-timeline-tape/v1",
+  "meta": {
+    "name": "stress-6lane-waves",
+    "source": "fixture",
+    "frameCount": 5,
+    "description": "6 路双波次交错并发与连续接力"
+  },
+  "env": { "viewportW": 340, "viewportH": 820, "drawerMode": true },
+  "flags": [],
+  "frames": [
+    {
+      "index": 0,
+      "tMs": 0,
+      "dtMs": 0,
+      "boundary": "user",
+      "timeline": {
+        "id": "fixture-6lane-waves",
+        "title": "用户输入#1 (10字)",
+        "model": "gemini-4-neon-xhigh",
+        "lanes": ["subagent", "relay", "review", "offload"],
+        "summary": { "rounds": 1, "branches": 0, "runningCount": 0, "totalCostCny": 0, "totalCostUsd": 0, "cacheRate": 78 },
+        "liveActivity": { "active": true, "phase": "thinking", "model": "gemini-4-neon-xhigh", "isHostRunning": true },
+        "nodes": [{ "id": "u1", "kind": "user", "stepIndex": 0, "timestamp": "14:10:00", "title": "用户输入#1 (10字)", "briefSummary": "用户输入#1 (16字)" }]
+      }
+    },
+    {
+      "index": 1,
+      "tMs": 450,
+      "dtMs": 450,
+      "boundary": "dispatch",
+      "timeline": {
+        "id": "fixture-6lane-waves",
+        "title": "用户输入#1 (10字)",
+        "model": "gemini-4-neon-xhigh",
+        "lanes": ["subagent", "relay", "review", "offload"],
+        "summary": { "rounds": 1, "branches": 3, "runningCount": 3, "totalCostCny": 0, "totalCostUsd": 0, "cacheRate": 78 },
+        "liveActivity": { "active": false, "phase": "waiting", "model": "gemini-4-neon-xhigh", "isHostRunning": true },
+        "nodes": [
+          { "id": "u1", "kind": "user", "stepIndex": 0, "timestamp": "14:10:00", "title": "用户输入#1 (10字)", "briefSummary": "用户输入#1 (16字)" },
+          {
+            "id": "p1",
+            "kind": "planner",
+            "stepIndex": 1,
+            "timestamp": "14:10:01",
+            "model": "gemini-4-neon-xhigh",
+            "title": "主控节点#1 (12字)",
+            "briefSummary": "主控节点#1 (18字)",
+            "branches": [
+              { "id": "w1-1", "lane": "subagent", "providerLabel": "sub-1", "modeTag": "invoke_subagent", "status": "running", "durationSec": 0.4, "briefSummary": "子代理#1 (10字)" },
+              { "id": "w1-2", "lane": "relay", "providerLabel": "relay-2", "modeTag": "opus", "status": "running", "durationSec": 0.4, "briefSummary": "子代理#2 (10字)" },
+              { "id": "w1-3", "lane": "review", "providerLabel": "rev-3", "modeTag": "astra", "status": "running", "durationSec": 0.4, "briefSummary": "子代理#3 (10字)" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "tMs": 1200,
+      "dtMs": 750,
+      "boundary": "dispatch",
+      "timeline": {
+        "id": "fixture-6lane-waves",
+        "title": "用户输入#1 (10字)",
+        "model": "gemini-4-neon-xhigh",
+        "lanes": ["subagent", "relay", "review", "offload"],
+        "summary": { "rounds": 2, "branches": 6, "runningCount": 4, "totalCostCny": 0.15, "totalCostUsd": 0, "cacheRate": 79 },
+        "liveActivity": { "active": false, "phase": "waiting", "model": "gemini-4-neon-xhigh", "isHostRunning": true },
+        "nodes": [
+          { "id": "u1", "kind": "user", "stepIndex": 0, "timestamp": "14:10:00", "title": "用户输入#1 (10字)", "briefSummary": "用户输入#1 (16字)" },
+          {
+            "id": "p1",
+            "kind": "planner",
+            "stepIndex": 1,
+            "timestamp": "14:10:01",
+            "model": "gemini-4-neon-xhigh",
+            "title": "主控节点#1 (12字)",
+            "briefSummary": "主控节点#1 (18字)",
+            "branches": [
+              { "id": "w1-1", "lane": "subagent", "providerLabel": "sub-1", "modeTag": "invoke_subagent", "status": "ok", "durationSec": 1.1, "briefSummary": "子代理#1 (10字)" },
+              { "id": "w1-2", "lane": "relay", "providerLabel": "relay-2", "modeTag": "opus", "status": "ok", "durationSec": 1.2, "briefSummary": "子代理#2 (10字)" },
+              { "id": "w1-3", "lane": "review", "providerLabel": "rev-3", "modeTag": "astra", "status": "running", "durationSec": 1.2, "briefSummary": "子代理#3 (10字)" }
+            ]
+          },
+          {
+            "id": "p2",
+            "kind": "planner",
+            "stepIndex": 2,
+            "timestamp": "14:10:02",
+            "model": "gemini-4-neon-xhigh",
+            "title": "主控节点#2 (12字)",
+            "briefSummary": "主控节点#2 (18字)",
+            "branches": [
+              { "id": "w2-1", "lane": "offload", "providerLabel": "off-4", "modeTag": "ocr", "status": "running", "durationSec": 0.2, "briefSummary": "子代理#4 (10字)" },
+              { "id": "w2-2", "lane": "subagent", "providerLabel": "sub-5", "modeTag": "invoke_subagent", "status": "running", "durationSec": 0.2, "briefSummary": "子代理#5 (10字)" },
+              { "id": "w2-3", "lane": "relay", "providerLabel": "relay-6", "modeTag": "opus", "status": "running", "durationSec": 0.2, "briefSummary": "子代理#6 (10字)" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "tMs": 2200,
+      "dtMs": 1000,
+      "boundary": "callback",
+      "timeline": {
+        "id": "fixture-6lane-waves",
+        "title": "用户输入#1 (10字)",
+        "model": "gemini-4-neon-xhigh",
+        "lanes": ["subagent", "relay", "review", "offload"],
+        "summary": { "rounds": 2, "branches": 6, "runningCount": 1, "totalCostCny": 0.31, "totalCostUsd": 0.01, "cacheRate": 81 },
+        "liveActivity": { "active": false, "phase": "waiting", "model": "gemini-4-neon-xhigh", "isHostRunning": true },
+        "nodes": [
+          { "id": "u1", "kind": "user", "stepIndex": 0, "timestamp": "14:10:00", "title": "用户输入#1 (10字)", "briefSummary": "用户输入#1 (16字)" },
+          {
+            "id": "p1",
+            "kind": "planner",
+            "stepIndex": 1,
+            "timestamp": "14:10:01",
+            "model": "gemini-4-neon-xhigh",
+            "title": "主控节点#1 (12字)",
+            "briefSummary": "主控节点#1 (18字)",
+            "branches": [
+              { "id": "w1-1", "lane": "subagent", "providerLabel": "sub-1", "modeTag": "invoke_subagent", "status": "ok", "durationSec": 1.1, "briefSummary": "子代理#1 (10字)" },
+              { "id": "w1-2", "lane": "relay", "providerLabel": "relay-2", "modeTag": "opus", "status": "ok", "durationSec": 1.2, "briefSummary": "子代理#2 (10字)" },
+              { "id": "w1-3", "lane": "review", "providerLabel": "rev-3", "modeTag": "astra", "status": "ok", "durationSec": 1.9, "briefSummary": "子代理#3 (10字)" }
+            ]
+          },
+          {
+            "id": "p2",
+            "kind": "planner",
+            "stepIndex": 2,
+            "timestamp": "14:10:02",
+            "model": "gemini-4-neon-xhigh",
+            "title": "主控节点#2 (12字)",
+            "briefSummary": "主控节点#2 (18字)",
+            "branches": [
+              { "id": "w2-1", "lane": "offload", "providerLabel": "off-4", "modeTag": "ocr", "status": "ok", "durationSec": 1.0, "briefSummary": "子代理#4 (10字)" },
+              { "id": "w2-2", "lane": "subagent", "providerLabel": "sub-5", "modeTag": "invoke_subagent", "status": "ok", "durationSec": 1.0, "briefSummary": "子代理#5 (10字)" },
+              { "id": "w2-3", "lane": "relay", "providerLabel": "relay-6", "modeTag": "opus", "status": "running", "durationSec": 1.0, "briefSummary": "子代理#6 (10字)" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "tMs": 3100,
+      "dtMs": 900,
+      "boundary": "end",
+      "timeline": {
+        "id": "fixture-6lane-waves",
+        "title": "用户输入#1 (10字)",
+        "model": "gemini-4-neon-xhigh",
+        "lanes": ["subagent", "relay", "review", "offload"],
+        "summary": { "rounds": 2, "branches": 6, "runningCount": 0, "totalCostCny": 0.42, "totalCostUsd": 0.01, "cacheRate": 84 },
+        "liveActivity": { "active": false, "phase": "idle", "model": "gemini-4-neon-xhigh", "isHostRunning": false },
+        "nodes": [
+          { "id": "u1", "kind": "user", "stepIndex": 0, "timestamp": "14:10:00", "title": "用户输入#1 (10字)", "briefSummary": "用户输入#1 (16字)" },
+          {
+            "id": "p1",
+            "kind": "planner",
+            "stepIndex": 1,
+            "timestamp": "14:10:01",
+            "model": "gemini-4-neon-xhigh",
+            "title": "主控节点#1 (12字)",
+            "briefSummary": "主控节点#1 (18字)",
+            "branches": [
+              { "id": "w1-1", "lane": "subagent", "providerLabel": "sub-1", "modeTag": "invoke_subagent", "status": "ok", "durationSec": 1.1, "briefSummary": "子代理#1 (10字)" },
+              { "id": "w1-2", "lane": "relay", "providerLabel": "relay-2", "modeTag": "opus", "status": "ok", "durationSec": 1.2, "briefSummary": "子代理#2 (10字)" },
+              { "id": "w1-3", "lane": "review", "providerLabel": "rev-3", "modeTag": "astra", "status": "ok", "durationSec": 1.9, "briefSummary": "子代理#3 (10字)" }
+            ]
+          },
+          {
+            "id": "p2",
+            "kind": "planner",
+            "stepIndex": 2,
+            "timestamp": "14:10:02",
+            "model": "gemini-4-neon-xhigh",
+            "title": "主控节点#2 (12字)",
+            "briefSummary": "主控节点#2 (18字)",
+            "branches": [
+              { "id": "w2-1", "lane": "offload", "providerLabel": "off-4", "modeTag": "ocr", "status": "ok", "durationSec": 1.0, "briefSummary": "子代理#4 (10字)" },
+              { "id": "w2-2", "lane": "subagent", "providerLabel": "sub-5", "modeTag": "invoke_subagent", "status": "ok", "durationSec": 1.0, "briefSummary": "子代理#5 (10字)" },
+              { "id": "w2-3", "lane": "relay", "providerLabel": "relay-6", "modeTag": "opus", "status": "ok", "durationSec": 1.9, "briefSummary": "子代理#6 (10字)" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
